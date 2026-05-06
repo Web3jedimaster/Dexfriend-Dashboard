@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hey Rae — AI Receptionist for the Trades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <style>
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ── TOKENS ── */
+    :root {
+      --cream:        #F9F0E7;
+      --cream-dark:   #F0E4D5;
+      --dark:         #170804;
+      --dark2:        #230E07;
+      --orange:       #F26341;
+      --orange-hover: #E0502E;
+      --text:         #1C0A05;
+      --muted:        #8A7168;
+      --border:       rgba(28,10,5,0.11);
+      --card-border:  rgba(255,255,255,0.07);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── UTILITY ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-block;
+      border-radius: 100px;
+      padding: 13px 26px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: background .18s, transform .12s, opacity .18s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary  { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-hover); }
+    .btn-ghost    { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--text); }
+    .btn-outline-white { background: transparent; color: rgba(255,255,255,.7); border: 1.5px solid rgba(255,255,255,.15); }
+    .btn-outline-white:hover { border-color: rgba(255,255,255,.45); color: #fff; }
+    .btn-white    { background: #fff; color: var(--orange); }
+    .btn-white:hover { opacity: .92; }
+    .btn-full { width: 100%; text-align: center; }
+
+    /* ─────────────────────────────────────────
+       NAV
+    ───────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--cream);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { display: flex; align-items: baseline; gap: 1px; font-size: 22px; }
+    .logo-hey { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; color: var(--text); }
+    .logo-rae { font-family: 'DM Sans', sans-serif; font-weight: 700; color: var(--text); }
+    .logo-dot { color: var(--orange); font-size: 28px; line-height: .8; margin-left: 3px; }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    .hero {
+      padding: 56px 24px 72px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 32px;
+    }
+    .badge-star { color: var(--orange); font-size: 13px; }
+    .hero-h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 12vw, 80px);
+      font-weight: 900;
+      line-height: 1.04;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+    .hero-h1 em { color: var(--orange); font-style: italic; }
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 440px;
+      margin-bottom: 36px;
+    }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* ─────────────────────────────────────────
+       PHONE DEMO
+    ───────────────────────────────────────── */
+    .demo-section { padding: 0 24px 80px; }
+    .demo-label-wrap { text-align: center; margin-bottom: 40px; }
+    .demo-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 6vw, 44px);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .demo-sub { font-size: 15px; color: var(--muted); }
+
+    .phone {
+      background: #1C0A06;
+      border-radius: 44px;
+      padding: 24px 20px;
+      max-width: 340px;
+      margin: 0 auto;
+      box-shadow:
+        0 48px 96px rgba(23,8,4,.28),
+        0 0 0 1px rgba(255,255,255,.05),
+        inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .phone-loc {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255,255,255,.35);
+      margin-bottom: 14px;
+      font-weight: 400;
+    }
+    .phone-call-bar {
+      background: rgba(255,255,255,.05);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .call-avatar {
+      width: 44px; height: 44px;
+      background: var(--orange);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .call-avatar svg { width: 22px; height: 22px; fill: #fff; }
+    .call-info-name { color: #fff; font-size: 14px; font-weight: 600; }
+    .call-info-time { color: rgba(255,255,255,.38); font-size: 12px; margin-top: 2px; }
+
+    .phone-msgs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; min-height: 120px; }
+    .msg {
+      padding: 11px 13px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 88%;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .msg.show { opacity: 1; transform: translateY(0); }
+    .msg-rae      { background: #2D1410; color: #fff; align-self: flex-start; border-radius: 4px 16px 16px 16px; }
+    .msg-customer { background: rgba(255,255,255,.09); color: rgba(255,255,255,.78); align-self: flex-end; border-radius: 16px 4px 16px 16px; }
+
+    .phone-transcript {
+      background: rgba(255,255,255,.05);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .transcript-lbl {
+      font-size: 10px;
+      letter-spacing: .1em;
+      font-weight: 600;
+      color: rgba(255,255,255,.3);
+      margin-bottom: 8px;
+    }
+    .waveform { display: flex; gap: 3px; align-items: center; height: 22px; }
+    .wb {
+      width: 3px; background: var(--orange); border-radius: 2px;
+      animation: wave 1.3s ease-in-out infinite;
+    }
+    .wb:nth-child(1)  { height: 5px;  animation-delay: .00s; }
+    .wb:nth-child(2)  { height: 11px; animation-delay: .08s; }
+    .wb:nth-child(3)  { height: 18px; animation-delay: .16s; }
+    .wb:nth-child(4)  { height: 13px; animation-delay: .24s; }
+    .wb:nth-child(5)  { height: 7px;  animation-delay: .32s; }
+    .wb:nth-child(6)  { height: 16px; animation-delay: .40s; }
+    .wb:nth-child(7)  { height: 22px; animation-delay: .48s; }
+    .wb:nth-child(8)  { height: 15px; animation-delay: .56s; }
+    .wb:nth-child(9)  { height: 9px;  animation-delay: .64s; }
+    .wb:nth-child(10) { height: 19px; animation-delay: .72s; }
+    .wb:nth-child(11) { height: 12px; animation-delay: .80s; }
+    .wb:nth-child(12) { height: 6px;  animation-delay: .88s; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(.35); opacity: .5; }
+      50%       { transform: scaleY(1);  opacity: 1;  }
+    }
+
+    /* ─────────────────────────────────────────
+       MARQUEE
+    ───────────────────────────────────────── */
+    .marquee-section {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 0;
+      overflow: hidden;
+    }
+    .marquee-lbl {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .12em;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .mi {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 18px;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 7vw, 52px);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .mi-dot { width: 10px; height: 10px; background: var(--orange); border-radius: 50%; flex-shrink: 0; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─────────────────────────────────────────
+       STATS
+    ───────────────────────────────────────── */
+    .stats-section {
+      padding: 64px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 20px; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-num span { color: var(--orange); }
+    .stat-lbl { font-size: 14px; color: var(--muted); line-height: 1.4; }
+
+    /* ─────────────────────────────────────────
+       DARK SECTION — WHAT RAE DOES
+    ───────────────────────────────────────── */
+    .dark-section {
+      background: var(--dark);
+      padding: 80px 0 60px;
+    }
+    .dark-inner { padding: 0 24px; }
+    .dark-section .section-label { color: rgba(242,99,65,.85); }
+    .dark-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 9vw, 68px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.07;
+      margin-bottom: 48px;
+    }
+    .dark-h2 em { color: var(--orange); font-style: italic; }
+
+    .feat-scroll {
+      overflow-x: auto;
+      padding: 0 24px 24px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .feat-scroll::-webkit-scrollbar { display: none; }
+    .feat-track { display: flex; gap: 14px; width: max-content; }
+
+    .feat-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      width: 272px;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      transition: background .2s;
+    }
+    .feat-card:hover { background: rgba(255,255,255,.07); }
+    .feat-icon {
+      width: 48px; height: 48px;
+      background: rgba(242,99,65,.14);
+      border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .feat-icon svg { width: 22px; height: 22px; stroke: var(--orange); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feat-title { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.25; }
+    .feat-desc  { font-size: 14px; line-height: 1.62; color: rgba(255,255,255,.42); }
+
+    /* ─────────────────────────────────────────
+       HOW IT WORKS
+    ───────────────────────────────────────── */
+    .hiw-section { padding: 80px 24px; }
+    .hiw-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 8.5vw, 62px);
+      font-weight: 900;
+      line-height: 1.08;
+      color: var(--text);
+      margin-bottom: 52px;
+    }
+    .hiw-h2 .grey-italic { font-style: italic; color: var(--muted); }
+
+    .steps { display: flex; flex-direction: column; }
+    .step {
+      display: flex;
+      gap: 20px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .step:first-child { border-top: 1px solid var(--border); }
+    .step-n { font-size: 12px; font-weight: 700; color: var(--orange); min-width: 22px; padding-top: 3px; letter-spacing: .04em; }
+    .step-title { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .step-desc  { font-size: 15px; line-height: 1.62; color: var(--muted); }
+
+    /* ─────────────────────────────────────────
+       INTEGRATIONS
+    ───────────────────────────────────────── */
+    .int-section { background: var(--cream-dark); padding: 80px 24px; }
+    .int-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 6vw, 44px);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .int-sub { font-size: 15px; color: var(--muted); margin-bottom: 36px; }
+    .int-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .int-pill {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .int-pill .ii { font-size: 26px; display: block; margin-bottom: 6px; }
+
+    /* ─────────────────────────────────────────
+       TESTIMONIALS
+    ───────────────────────────────────────── */
+    .testi-section { padding: 80px 24px; }
+    .testi-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 7vw, 52px);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 0;
+    }
+    .testi-grid { display: flex; flex-direction: column; gap: 14px; margin-top: 48px; }
+    .tcard {
+      border-radius: 26px;
+      padding: 36px 28px 28px;
+    }
+    .tcard.orange { background: var(--orange); }
+    .tcard.light  { background: var(--cream-dark); }
+    .tcard.dark   { background: var(--dark2); }
+    .qmark {
+      font-family: 'Playfair Display', serif;
+      font-size: 44px;
+      line-height: 1;
+      display: block;
+      margin-bottom: 14px;
+    }
+    .tcard.orange .qmark { color: rgba(255,255,255,.28); }
+    .tcard.light  .qmark { color: rgba(28,10,5,.18); }
+    .tcard.dark   .qmark { color: rgba(255,255,255,.18); }
+    .tcard-text {
+      font-size: 17px;
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+    .tcard.orange .tcard-text { color: #fff; }
+    .tcard.light  .tcard-text { color: var(--text); }
+    .tcard.dark   .tcard-text { color: rgba(255,255,255,.85); }
+    .tcard-meta {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-top: 18px;
+    }
+    .tcard.orange .tcard-meta { border-top: 1px solid rgba(255,255,255,.22); }
+    .tcard.light  .tcard-meta { border-top: 1px solid var(--border); }
+    .tcard.dark   .tcard-meta { border-top: 1px solid rgba(255,255,255,.1); }
+    .tcard-name { font-size: 15px; font-weight: 700; }
+    .tcard.orange .tcard-name { color: #fff; }
+    .tcard.light  .tcard-name { color: var(--text); }
+    .tcard.dark   .tcard-name { color: #fff; }
+    .tcard-role { font-size: 13px; margin-top: 2px; }
+    .tcard.orange .tcard-role { color: rgba(255,255,255,.68); }
+    .tcard.light  .tcard-role { color: var(--muted); }
+    .tcard.dark   .tcard-role { color: rgba(255,255,255,.4); }
+    .tcard-tag {
+      border-radius: 100px;
+      padding: 5px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .tcard.orange .tcard-tag { background: rgba(255,255,255,.18); color: #fff; }
+    .tcard.light  .tcard-tag { background: rgba(28,10,5,.09); color: var(--muted); }
+    .tcard.dark   .tcard-tag { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+
+    /* ─────────────────────────────────────────
+       PRICING
+    ───────────────────────────────────────── */
+    .pricing-section { background: var(--dark); padding: 80px 24px; }
+    .pricing-section .section-label { color: rgba(242,99,65,.85); }
+    .pricing-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 8vw, 58px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+    .pricing-sub { font-size: 15px; color: rgba(255,255,255,.38); margin-bottom: 48px; }
+    .pricing-cards { display: flex; flex-direction: column; gap: 14px; }
+    .pcard {
+      border-radius: 24px;
+      padding: 30px 26px;
+      border: 1px solid rgba(255,255,255,.07);
+    }
+    .pcard.default  { background: rgba(255,255,255,.04); }
+    .pcard.featured { background: var(--orange); border-color: transparent; }
+    .pcard-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.2);
+      color: #fff;
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .pcard-name { font-size: 22px; font-weight: 700; color: rgba(255,255,255,.88); margin-bottom: 10px; }
+    .pcard.featured .pcard-name { color: #fff; }
+    .pcard-price { margin-bottom: 26px; line-height: 1; }
+    .pcard-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 50px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .pcard-period { font-size: 14px; color: rgba(255,255,255,.45); margin-left: 4px; }
+    .pcard-feats { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .pcard-feats li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,.6); }
+    .pcard.featured .pcard-feats li { color: rgba(255,255,255,.9); }
+    .pchk {
+      width: 18px; height: 18px; flex-shrink: 0;
+      background: rgba(255,255,255,.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: #fff;
+    }
+    .pchk::after { content: '✓'; }
+
+    /* ─────────────────────────────────────────
+       FAQ
+    ───────────────────────────────────────── */
+    .faq-section { padding: 80px 24px; }
+    .faq-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 7vw, 52px);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 44px;
+    }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 20px 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .faq-icon {
+      width: 28px; height: 28px; flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--muted);
+      transition: transform .25s, border-color .2s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); border-color: var(--orange); color: var(--orange); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .32s ease; }
+    .faq-item.open .faq-a { max-height: 280px; }
+    .faq-a-inner { font-size: 15px; line-height: 1.65; color: var(--muted); padding-bottom: 22px; }
+
+    /* ─────────────────────────────────────────
+       FINAL CTA
+    ───────────────────────────────────────── */
+    .cta-section {
+      background: var(--dark);
+      padding: 96px 24px;
+      text-align: center;
+    }
+    .cta-section .section-label { color: rgba(242,99,65,.8); display: block; margin-bottom: 20px; }
+    .cta-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 9.5vw, 68px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.07;
+      margin-bottom: 14px;
+    }
+    .cta-h2 em { color: var(--orange); font-style: italic; }
+    .cta-sub { font-size: 16px; color: rgba(255,255,255,.38); margin-bottom: 40px; }
+    .cta-note { margin-top: 16px; font-size: 13px; color: rgba(255,255,255,.22); }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 40px 24px 32px;
+    }
+    .footer-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .footer-logo .logo-hey { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; color: rgba(255,255,255,.6); }
+    .footer-logo .logo-rae { font-weight: 700; color: #fff; }
+    .footer-logo .logo-dot { color: var(--orange); }
+    .footer-tagline { font-size: 13px; color: rgba(255,255,255,.25); margin-top: 6px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 13px; color: rgba(255,255,255,.32); text-decoration: none; transition: color .18s; }
+    .footer-links a:hover { color: rgba(255,255,255,.7); }
+    .footer-bottom { font-size: 12px; color: rgba(255,255,255,.18); }
+
+    /* ─────────────────────────────────────────
+       SCROLL ANIMATIONS
+    ───────────────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up.delay-1 { transition-delay: .1s; }
+    .fade-up.delay-2 { transition-delay: .2s; }
+    .fade-up.delay-3 { transition-delay: .3s; }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════ NAV ════════════════════ -->
+  <nav>
+    <div class="logo">
+      <span class="logo-hey">hey</span><span class="logo-rae">Rae</span><span class="logo-dot">•</span>
+    </div>
+    <a href="#started" class="btn btn-primary">Get started</a>
+  </nav>
+
+  <!-- ════════════════════ HERO ════════════════════ -->
+  <section class="hero fade-up visible">
+    <div class="badge">
+      <span class="badge-star">✦</span>
+      New: Rae now books jobs straight into your calendar
+    </div>
+    <h1 class="hero-h1">
+      Every call,<br>
+      <em>answered</em><br>
+      beautifully.
+    </h1>
+    <p class="hero-sub">
+      Rae is the AI receptionist trained on your business. She picks up on the first ring, talks like a human, books appointments, and turns every missed call into booked work.
+    </p>
+    <div class="hero-ctas">
+      <a href="#started" class="btn btn-primary">Get started free</a>
+      <a href="#how"     class="btn btn-ghost">See how it works</a>
+    </div>
+  </section>
+
+  <!-- ════════════════════ PHONE DEMO ════════════════════ -->
+  <section class="demo-section fade-up">
+    <div class="demo-label-wrap">
+      <span class="section-label">LIVE DEMO</span>
+      <h2 class="demo-title">Watch Rae work<br>her magic</h2>
+      <p class="demo-sub">She books the job before you've put down your coffee.</p>
+    </div>
+
+    <div class="phone">
+      <div class="phone-loc">San Francisco, CA</div>
+
+      <div class="phone-call-bar">
+        <div class="call-avatar">
+          <!-- phone icon -->
+          <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1H7.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.02L6.6 10.8z"/></svg>
+        </div>
+        <div>
+          <div class="call-info-name">Rae is answering</div>
+          <div class="call-info-time" id="call-timer">00:00</div>
+        </div>
+      </div>
+
+      <div class="phone-msgs" id="phone-msgs">
+        <div class="msg msg-rae"      data-delay="600" >Hi, thanks for calling Riverside Plumbing. This is Rae, how can I help?</div>
+        <div class="msg msg-customer" data-delay="3000">My kitchen sink is leaking bad. Can someone come today?</div>
+        <div class="msg msg-rae"      data-delay="5600">We have a 2pm slot open with Marcus today. Should I book it?</div>
+        <div class="msg msg-customer" data-delay="8400">Yes please, that'd be great!</div>
+        <div class="msg msg-rae"      data-delay="10800">Done! Marcus is booked for 2pm. You'll get a text confirmation shortly.</div>
+      </div>
+
+      <div class="phone-transcript">
+        <div class="transcript-lbl">LIVE TRANSCRIPT</div>
+        <div class="waveform">
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ MARQUEE ════════════════════ -->
+  <div class="marquee-section">
+    <div class="marquee-lbl">BUILT FOR THE TRADES</div>
+    <div style="overflow:hidden">
+      <div class="marquee-track">
+        <div class="mi">Cleaning<span class="mi-dot"></span></div>
+        <div class="mi">Plumbing<span class="mi-dot"></span></div>
+        <div class="mi">Roofing<span class="mi-dot"></span></div>
+        <div class="mi">HVAC<span class="mi-dot"></span></div>
+        <div class="mi">Electrical<span class="mi-dot"></span></div>
+        <div class="mi">Landscaping<span class="mi-dot"></span></div>
+        <div class="mi">Pest Control<span class="mi-dot"></span></div>
+        <div class="mi">Pool Service<span class="mi-dot"></span></div>
+        <div class="mi">Real Estate<span class="mi-dot"></span></div>
+        <!-- duplicate for seamless loop -->
+        <div class="mi">Cleaning<span class="mi-dot"></span></div>
+        <div class="mi">Plumbing<span class="mi-dot"></span></div>
+        <div class="mi">Roofing<span class="mi-dot"></span></div>
+        <div class="mi">HVAC<span class="mi-dot"></span></div>
+        <div class="mi">Electrical<span class="mi-dot"></span></div>
+        <div class="mi">Landscaping<span class="mi-dot"></span></div>
+        <div class="mi">Pest Control<span class="mi-dot"></span></div>
+        <div class="mi">Pool Service<span class="mi-dot"></span></div>
+        <div class="mi">Real Estate<span class="mi-dot"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ STATS ════════════════════ -->
+  <section class="stats-section fade-up">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">98<span>%</span></div>
+        <div class="stat-lbl">Calls answered on the first ring</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3<span>×</span></div>
+        <div class="stat-lbl">More booked jobs per week on average</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">30<span>+</span></div>
+        <div class="stat-lbl">Languages spoken fluently, mid-call</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24<span>/7</span></div>
+        <div class="stat-lbl">Always on — no holidays, no sick days</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ WHAT RAE DOES (dark) ════════════════════ -->
+  <div class="dark-section">
+    <div class="dark-inner fade-up">
+      <span class="section-label">WHAT RAE DOES</span>
+      <h2 class="dark-h2">
+        A receptionist who<br>
+        <em>never sleeps</em>,<br>
+        never quits, never grumbles.
+      </h2>
+    </div>
+
+    <div class="feat-scroll">
+      <div class="feat-track">
+
+        <!-- Always On -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="feat-title">Always on, never off</div>
+          <div class="feat-desc">Picks up at 3am on a bank holiday. Every caller gets a real answer — not voicemail, not hold music.</div>
+        </div>
+
+        <!-- Smart Transfers -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <div class="feat-title">Smart transfers</div>
+          <div class="feat-desc">Hot lead or emergency? Rae knows the difference and patches them through to the right person instantly.</div>
+        </div>
+
+        <!-- Books Appointments -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14" stroke-width="2.5"/><line x1="12" y1="14" x2="12" y2="14" stroke-width="2.5"/></svg>
+          </div>
+          <div class="feat-title">Books appointments</div>
+          <div class="feat-desc">Checks your calendar in real time and locks in jobs during the call. No emails, no call-backs needed.</div>
+        </div>
+
+        <!-- 30+ Languages -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+          </div>
+          <div class="feat-title">Speaks 30+ languages</div>
+          <div class="feat-desc">Switches mid-call without missing a beat. Customers feel heard in the language they're most comfortable with.</div>
+        </div>
+
+        <!-- Spam Blocker -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="feat-title">Spam call blocker</div>
+          <div class="feat-desc">Spots robocalls and time-wasters the second they call. Your team only ever hears real, qualified leads.</div>
+        </div>
+
+        <!-- SMS Follow-ups -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="feat-title">SMS follow-ups</div>
+          <div class="feat-desc">Sends a text recap after every call — booking details, job address, customer notes. Automatically.</div>
+        </div>
+
+        <!-- Lead Qualification -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="feat-title">Lead qualification</div>
+          <div class="feat-desc">Asks the right questions, captures job details, and scores every lead so you know who to call back first.</div>
+        </div>
+
+        <!-- Call Summaries -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="feat-title">Call summaries</div>
+          <div class="feat-desc">Every call gets a written summary sent straight to your inbox or CRM. Never miss a detail again.</div>
+        </div>
+
+        <!-- After-Hours -->
+        <div class="feat-card">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <div class="feat-title">After-hours coverage</div>
+          <div class="feat-desc">Your business doesn't close at 5pm to customers. Rae covers every call after hours so you can actually rest.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ HOW IT WORKS ════════════════════ -->
+  <section class="hiw-section fade-up" id="how">
+    <span class="section-label">HOW IT WORKS</span>
+    <h2 class="hiw-h2">
+      Live in ten minutes.<br>
+      <span class="grey-italic">Working forever.</span>
+    </h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">01</div>
+        <div>
+          <div class="step-title">Connect your number</div>
+          <div class="step-desc">Forward your existing business line to Rae, or get a fresh local number in seconds. No hardware. No IT team.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">02</div>
+        <div>
+          <div class="step-title">Train Rae on your business</div>
+          <div class="step-desc">Tell Rae your services, pricing, team schedule, and how you like calls handled. She learns fast and stays consistent.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">03</div>
+        <div>
+          <div class="step-title">Go live — and relax</div>
+          <div class="step-desc">Rae starts answering immediately. Jobs get booked, leads get captured, and your phone stops running your life.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">04</div>
+        <div>
+          <div class="step-title">Review, refine, grow</div>
+          <div class="step-desc">Use your dashboard to review call logs, adjust Rae's behaviour, and see exactly how much revenue she's capturing.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ INTEGRATIONS ════════════════════ -->
+  <section class="int-section fade-up">
+    <span class="section-label">INTEGRATIONS</span>
+    <h2 class="int-h2">Works with the tools<br>you already use.</h2>
+    <p class="int-sub">No migration. No new software to learn.</p>
+
+    <div class="int-grid">
+      <div class="int-pill"><span class="ii">📅</span>Google Calendar</div>
+      <div class="int-pill"><span class="ii">🔶</span>HubSpot</div>
+      <div class="int-pill"><span class="ii">☁️</span>Salesforce</div>
+      <div class="int-pill"><span class="ii">🔧</span>ServiceTitan</div>
+      <div class="int-pill"><span class="ii">📊</span>Jobber</div>
+      <div class="int-pill"><span class="ii">💬</span>Slack</div>
+      <div class="int-pill"><span class="ii">🏠</span>Housecall Pro</div>
+      <div class="int-pill"><span class="ii">📱</span>Outlook</div>
+      <div class="int-pill"><span class="ii">⚡</span>Zapier</div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ TESTIMONIALS ════════════════════ -->
+  <section class="testi-section fade-up">
+    <span class="section-label">WHAT PEOPLE ARE SAYING</span>
+    <h2 class="testi-h2">Real owners.<br>Real results.</h2>
+
+    <div class="testi-grid">
+
+      <div class="tcard orange">
+        <span class="qmark">"</span>
+        <p class="tcard-text">I sleep through the night for the first time in years. Rae handles the after-hours stuff and tells the spam to go away.</p>
+        <div class="tcard-meta">
+          <div>
+            <div class="tcard-name">Priya Shankar</div>
+            <div class="tcard-role">Founder, Verdant Cleaning</div>
+          </div>
+          <span class="tcard-tag">CLEANING</span>
+        </div>
+      </div>
+
+      <div class="tcard light">
+        <span class="qmark">"</span>
+        <p class="tcard-text">We were losing 4–5 jobs a week to voicemail. Since Rae, we haven't missed a single lead. Revenue is up 40%.</p>
+        <div class="tcard-meta">
+          <div>
+            <div class="tcard-name">Marcus Delgado</div>
+            <div class="tcard-role">Owner, Delgado Roofing</div>
+          </div>
+          <span class="tcard-tag">ROOFING</span>
+        </div>
+      </div>
+
+      <div class="tcard orange">
+        <span class="qmark">"</span>
+        <p class="tcard-text">My techs are in the field. Nobody was answering the phone. Rae handles it all now — she even speaks Spanish with our customers.</p>
+        <div class="tcard-meta">
+          <div>
+            <div class="tcard-name">Danielle Forde</div>
+            <div class="tcard-role">CEO, CoolBreeze HVAC</div>
+          </div>
+          <span class="tcard-tag">HVAC</span>
+        </div>
+      </div>
+
+      <div class="tcard light">
+        <span class="qmark">"</span>
+        <p class="tcard-text">Set it up in 8 minutes. Didn't believe it would work. Two weeks later I cancelled my answering service and saved $400 a month.</p>
+        <div class="tcard-meta">
+          <div>
+            <div class="tcard-name">Tyler Bruen</div>
+            <div class="tcard-role">Founder, Bright Spark Electric</div>
+          </div>
+          <span class="tcard-tag">ELECTRICAL</span>
+        </div>
+      </div>
+
+      <div class="tcard dark">
+        <span class="qmark">"</span>
+        <p class="tcard-text">Rae paid for herself in the first week. One job she booked while I was on another call was worth $2,800.</p>
+        <div class="tcard-meta">
+          <div>
+            <div class="tcard-name">James Okafor</div>
+            <div class="tcard-role">Owner, GreenEdge Landscaping</div>
+          </div>
+          <span class="tcard-tag">LANDSCAPING</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════ PRICING ════════════════════ -->
+  <section class="pricing-section fade-up" id="pricing">
+    <span class="section-label">PRICING</span>
+    <h2 class="pricing-h2">Simple, honest pricing.</h2>
+    <p class="pricing-sub">No setup fees. No contracts. 14-day free trial on every plan.</p>
+
+    <div class="pricing-cards">
+
+      <div class="pcard default">
+        <div class="pcard-name">Starter</div>
+        <div class="pcard-price">
+          <span class="pcard-amount">$79</span><span class="pcard-period">/ mo</span>
+        </div>
+        <ul class="pcard-feats">
+          <li><span class="pchk"></span>Up to 150 calls / month</li>
+          <li><span class="pchk"></span>Appointment booking</li>
+          <li><span class="pchk"></span>SMS confirmations</li>
+          <li><span class="pchk"></span>Spam call filtering</li>
+          <li><span class="pchk"></span>Email call summaries</li>
+        </ul>
+        <button class="btn btn-outline-white btn-full">Start free trial</button>
+      </div>
+
+      <div class="pcard featured">
+        <div class="pcard-badge">MOST POPULAR</div>
+        <div class="pcard-name">Pro</div>
+        <div class="pcard-price">
+          <span class="pcard-amount">$179</span><span class="pcard-period">/ mo</span>
+        </div>
+        <ul class="pcard-feats">
+          <li><span class="pchk"></span>Unlimited calls</li>
+          <li><span class="pchk"></span>Smart call transfers</li>
+          <li><span class="pchk"></span>30+ languages</li>
+          <li><span class="pchk"></span>CRM integrations</li>
+          <li><span class="pchk"></span>Lead qualification</li>
+          <li><span class="pchk"></span>After-hours handling</li>
+          <li><span class="pchk"></span>Priority support</li>
+        </ul>
+        <button class="btn btn-white btn-full">Start free trial</button>
+      </div>
+
+      <div class="pcard default">
+        <div class="pcard-name">Enterprise</div>
+        <div class="pcard-price">
+          <span class="pcard-amount" style="font-size:38px">Custom</span>
+        </div>
+        <ul class="pcard-feats">
+          <li><span class="pchk"></span>Everything in Pro</li>
+          <li><span class="pchk"></span>Multi-location support</li>
+          <li><span class="pchk"></span>Custom AI voice & persona</li>
+          <li><span class="pchk"></span>Dedicated account manager</li>
+          <li><span class="pchk"></span>SLA guarantee</li>
+          <li><span class="pchk"></span>White-label available</li>
+        </ul>
+        <button class="btn btn-outline-white btn-full">Talk to sales</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════ FAQ ════════════════════ -->
+  <section class="faq-section fade-up">
+    <span class="section-label">QUESTIONS</span>
+    <h2 class="faq-h2">Got questions?<br>Rae would answer them,<br>but we'll give it a shot.</h2>
+
+    <div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Does Rae really sound human?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Yes. Rae uses state-of-the-art voice AI trained to speak naturally with warmth and clarity. Most callers can't tell the difference — and many prefer her to hold music and voicemail.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What happens if a caller needs a real human?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Rae knows when to hand off. She can transfer the call to you or your team instantly, send you a text alert, or take a detailed message — however you configure it.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How long does setup actually take?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Most businesses are live in under 10 minutes. Tell Rae your services and how you work, forward your calls, and you're done. No IT support needed.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Can I keep my existing phone number?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Yes. You keep your number. Just set up call forwarding and Rae takes it from there. Or we can provision a new local number in seconds if you prefer.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What calendar and CRM tools does Rae support?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Rae integrates with Google Calendar, Outlook, Apple Calendar, and field service tools like Jobber, ServiceTitan, and Housecall Pro. More integrations are added regularly.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Is there really no setup fee?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">None. 14 days free, no credit card required. If you're not booking more jobs within two weeks, our team will personally help you figure out why.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════ FINAL CTA ════════════════════ -->
+  <section class="cta-section fade-up" id="started">
+    <span class="section-label">GET STARTED</span>
+    <h2 class="cta-h2">Stop missing calls.<br>Start booking <em>more.</em></h2>
+    <p class="cta-sub">Join thousands of trade businesses who've handed their phones to Rae.</p>
+    <a href="#" class="btn btn-primary" style="font-size:16px; padding:16px 40px;">Start your free 14-day trial</a>
+    <p class="cta-note">No credit card required. Live in 10 minutes.</p>
+  </section>
+
+  <!-- ════════════════════ FOOTER ════════════════════ -->
+  <footer>
+    <div class="footer-row">
+      <div>
+        <div class="footer-logo logo" style="font-size:20px">
+          <span class="logo-hey">hey</span><span class="logo-rae">Rae</span><span class="logo-dot">•</span>
+        </div>
+        <div class="footer-tagline">Made for the trades.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#">Integrations</a>
+        <a href="#">Privacy policy</a>
+        <a href="#">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 hey Rae. All rights reserved.</div>
+  </footer>
+
+
+  <script>
+    // ── Scroll fade-in ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // ── Call timer ──
+    let secs = 0;
+    setInterval(() => {
+      secs++;
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      const el = document.getElementById('call-timer');
+      if (el) el.textContent = `${m}:${s}`;
+    }, 1000);
+
+    // ── Animated chat messages ──
+    document.querySelectorAll('#phone-msgs .msg').forEach(msg => {
+      const delay = parseInt(msg.dataset.delay || 0, 10);
+      setTimeout(() => msg.classList.add('show'), delay);
+    });
+
+    // ── FAQ accordion ──
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+  </script>
+</body>
+</html>
